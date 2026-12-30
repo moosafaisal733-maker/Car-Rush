@@ -1,0 +1,11 @@
+{
+  "name": "car-rush",
+  "version": "1.0.0",
+  "description": "CAR RUSH - 2D endless arcade racing game (HTML5 Canvas, no runtime dependencies)",
+  "scripts": {
+    "start": "node tools/server.js",
+    "build": "node tools/build-single.js",
+    "test": "node tests/smoke.js"
+  },
+  "private": true
+}
