@@ -325,7 +325,7 @@
           h('div', { class: 'score' }, (f.score = h('b', { 'data-id': 'hud-score' }, '0')), (f.mult = h('small', null, 'x1'))),
           h('button', { type: 'button', class: 'pausebtn', 'aria-label': 'Pause', 'data-id': 'pause', onclick: () => this.pause() }, '❚❚')),
         h('div', { class: 'hudinfo' }, (f.stage = h('span')), (f.mode = h('span')), (f.car = h('span')), (f.power = h('span', { class: 'power' }))),
-        steer(-1, 'Steer left'), steer(1, 'Steer right'));
+        steer(-1, 'Steer left'), h('button', { type: 'button', class: 'jumpbtn', 'aria-label': 'Air jump', 'data-id': 'jump', onclick: () => CR.Game.jump() }, '⬆'), steer(1, 'Steer right'));
       this.hud = f;
     },
     updateHud() {
@@ -336,7 +336,15 @@
       set(f.stage, CR.STAGES.find(s => s.id === r.stage).name);
       set(f.mode, r.cfg.name); f.mode.style.color = r.cfg.color;
       set(f.car, CR.CARS.find(c => c.id === r.car).name);
-      set(f.power, r.boost > 0 ? `🚀 BOOST ${Math.ceil(r.boost)}s` : r.shields > 0 ? '🛡️ SHIELD' : '');
+      const active = [];
+      if (r.boost > 0) active.push(`🚀 BOOST ${Math.ceil(r.boost)}s`);
+      if (r.powers.shield > 0) active.push(`🛡️ SHIELD ${Math.ceil(r.powers.shield)}s`); else if (r.shields > 0) active.push('🛡️ SHIELD READY');
+      if (r.powers.nitro > 0) active.push(`⚡ NITRO ${Math.ceil(r.powers.nitro)}s`);
+      if (r.powers.double > 0) active.push(`2× SCORE ${Math.ceil(r.powers.double)}s`);
+      if (r.powers.magnet > 0) active.push(`🧲 MAGNET ${Math.ceil(r.powers.magnet)}s`);
+      if (r.jump > 0) active.push('⬆️ AIR JUMP');
+      active.push(`F5 JUMP ${r.jumps}/5`);
+      set(f.power, active.join(' · '));
       $('hud').dataset.controls = CR.Store.data.settings.controls;
     }
   };

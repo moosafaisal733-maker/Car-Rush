@@ -5,7 +5,16 @@
   "scripts": {
     "start": "node tools/server.js",
     "build": "node tools/build-single.js",
-    "test": "node tests/smoke.js"
+    "test": "node tests/smoke.js",
+    "mobile:prepare": "node tools/prepare-mobile.js",
+    "android:sync": "npm run mobile:prepare && cap sync android"
   },
-  "private": true
+  "private": true,
+  "dependencies": {
+    "@capacitor/android": "^7.4.3",
+    "@capacitor/core": "^7.4.3"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^7.4.3"
+  }
 }

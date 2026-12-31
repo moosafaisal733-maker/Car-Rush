@@ -1,0 +1,7 @@
+{
+  "appId": "com.carrush.arcade",
+  "appName": "CAR RUSH",
+  "webDir": "www",
+  "server": { "androidScheme": "https" },
+  "android": { "allowMixedContent": false }
+}

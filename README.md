@@ -21,6 +21,7 @@ Use one way consistently: the browser keeps a separate save for each address or 
 | Action | Keyboard | Touch |
 |---|---|---|
 | Change lane | ← → or A / D | Arrow buttons, swipe, or tap a side (Settings) |
+| Air jump (5 per run) | F5 | Not available on touch-only devices; use lane controls |
 | Pause | P or Esc | ❚❚ button |
 | Restart after a crash | R | Restart button |
 | Mute | M | Settings / Pause |
@@ -54,9 +55,34 @@ tests/smoke.js      browser end-to-end tests
 
 After editing source files run `npm run build` to refresh `dist/car-rush.html`.
 
+## Android APK build
+
+The project includes a Capacitor configuration and a GitHub Actions workflow.
+
+1. Push the project to GitHub.
+2. Open the repository's **Actions** tab.
+3. Select **Build CAR RUSH Android APK**.
+4. Click **Run workflow**.
+5. When the workflow succeeds, open its run and download the `car-rush-debug-apk` artifact.
+6. Extract the artifact ZIP and install `app-debug.apk` on your Android device.
+
+The workflow creates the Android project on GitHub's hosted build machine. A local APK cannot be generated unless Android SDK/build tools are installed.
+
+## Adsterra
+
+The original archive did not include your publisher-specific Adsterra tag or zone ID. See `ads/ADSTERRA_SETUP.md`; ads remain disabled until the exact tag from your Adsterra dashboard is supplied.
+
+## Stages
+
+The game includes 20 original themed stages. Each stage has its own palette, scenery set, obstacle family and weather treatment.
+
+## Timed gameplay power-ups
+
+Four collectible power-ups spawn on the road during a run: Coin Magnet, Power Shield, Nitro Rush and Double Score. Collect them by steering into the glowing pickup. Each effect expires after a short timer; the corresponding upgrade increases its duration (and the magnet pull radius). Active timers are shown in the HUD.
+
 ## Adding a stage
 
-1. Add an entry to `CR.STAGES` in `js/config.js` (id, name, price, obstacle types, weather).
+1. Add an entry to `CR.STAGES` in `js/config.js` (id, name, price, palette, scenery, obstacle types and weather).
 2. Add a theme with the same id to `THEMES` in `js/art-world.js`, plus a road speckle colour in `drawGround`.
 3. Add a music track with the same id to `TRACKS` in `js/audio.js`.
 

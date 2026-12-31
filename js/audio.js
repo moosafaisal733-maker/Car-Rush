@@ -42,7 +42,11 @@
     },
     /* One sequencer only, so two music tracks can never overlap. */
     play(name) {
-      this.pending = name;
+      const stage = CR.STAGES.find(s => s.id === name);
+      const preferred = stage && stage.theme;
+      const trackName = TRACKS[name] ? name : (TRACKS[preferred] ? preferred : stage && stage.weather === 'snow' ? 'winter' : stage && stage.weather === 'dust' ? 'summer' : stage && stage.weather === 'rain' ? 'neon' : stage && stage.weather === 'leaves' ? 'halloween' : stage && stage.weather === 'petals' ? 'tropical' : 'city');
+      this.pending = trackName;
+      name = trackName;
       if (!this.ctx || this.track === name) return;
       const t = this.ctx.currentTime, g = this.fade.gain;
       const old = this.fade;                        // fade the old track out, then drop its queued notes
@@ -108,6 +112,8 @@
         case 'achievement': seq([72, 72, 79, 84], 0.11, 'square', 0.2, 0.35); break;
         case 'error': seq([52, 47], 0.1, 'sawtooth', 0.22, 0.14); break;
         case 'boost': this.hiss(t, 0.9, 0.5, 200, null, 'bandpass', 3000); break;
+        case 'powerup': seq([67, 74, 79, 86], 0.045, 'triangle', 0.32, 0.22); break;
+        case 'jump': this.hiss(t, 0.42, 0.42, 420, null, 'bandpass', 4200); seq([72, 79, 84], 0.055, 'triangle', 0.28, 0.18); break;
         case 'count': this.tone(520, t, 0.15, 'square', 0.2); break;
         case 'go': this.tone(1040, t, 0.3, 'square', 0.22); break;
       }

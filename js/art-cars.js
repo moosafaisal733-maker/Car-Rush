@@ -133,6 +133,13 @@
     const p = paintStyle(c, look, car);
     c.fillStyle = p.fill; sym(c, BODY[car.id]); c.fill();
     c.strokeStyle = 'rgba(0,0,0,.45)'; c.lineWidth = 1.3; c.stroke();
+    /* Premium clear-coat highlights and sculpted reflections add depth to the original vector body. */
+    c.save(); sym(c, BODY[car.id]); c.clip();
+    const gloss = c.createLinearGradient(-22,-42,18,38);
+    gloss.addColorStop(0,'rgba(255,255,255,.34)'); gloss.addColorStop(.22,'rgba(255,255,255,.12)'); gloss.addColorStop(.5,'rgba(255,255,255,0)'); gloss.addColorStop(1,'rgba(0,0,0,.16)');
+    c.fillStyle=gloss; c.fillRect(-26,-50,52,100);
+    c.strokeStyle='rgba(255,255,255,.28)'; c.lineWidth=1.4; c.beginPath(); c.moveTo(-14,-31); c.quadraticCurveTo(-9,-39,-3,-42); c.stroke();
+    c.restore();
 
     c.save(); sym(c, BODY[car.id]); c.clip();
     if (car.id === 'police') { c.fillStyle = '#f2f5fa'; c.fillRect(-26, -9, 52, 29); }

@@ -126,6 +126,9 @@ input[type=text] { flex:1; min-width:0; background:#0a0f24; border:1px solid var
 .hudinfo .power { color:var(--cyan); }
 .steer { display:none; position:absolute; bottom:max(14px,env(safe-area-inset-bottom)); width:66px; height:74px; border-radius:20px; border:2px solid rgba(255,255,255,.35); background:rgba(10,15,36,.5); font-size:40px; pointer-events:auto; touch-action:none; }
 .steer.l { left:10px; } .steer.r { right:10px; }
+.jumpbtn { display:none; position:absolute; bottom:max(20px,env(safe-area-inset-bottom)); left:50%; transform:translateX(-50%); width:62px; height:62px; border-radius:50%; border:2px solid rgba(139,233,255,.7); background:rgba(45,42,100,.72); color:#fff; font-size:29px; font-weight:900; pointer-events:auto; touch-action:none; box-shadow:0 0 18px rgba(111,232,255,.25); }
+.jumpbtn:active { background:rgba(111,232,255,.45); }
+@media (pointer:coarse) { #hud[data-controls="both"] .jumpbtn { display:block; } }
 .steer:active { background:rgba(63,216,255,.55); }
 @media (pointer:coarse) { #hud[data-controls="both"] .steer { display:block; } }
 @media (max-height:720px) {
@@ -137,3 +140,7 @@ input[type=text] { flex:1; min-width:0; background:#0a0f24; border:1px solid var
 @media (max-height:520px) { .menu .preview { display:none; } .logo { font-size:40px; } .tiles { grid-template-columns:repeat(7,1fr); } .content.narrow { max-width:620px; } .tile .ico { font-size:18px; } }
 @media (max-width:360px) { .tile { font-size:10px !important; } .upgrade { flex-wrap:wrap; } }
 @media (prefers-reduced-motion:reduce) { .logo,.btn.play::after { animation:none; } .confetti { display:none; } }
+
+/* Timed arcade power-up HUD */
+.hudinfo .power { max-width:min(92vw,680px); line-height:1.45; text-shadow:0 1px 5px #000; background:rgba(5,10,24,.82); border:1px solid rgba(110,190,255,.22); }
+.jumpbtn { z-index:8; }

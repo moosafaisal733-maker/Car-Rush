@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+<defs>
+ <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#17243c"/><stop offset="1" stop-color="#070b17"/></linearGradient>
+ <linearGradient id="car" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ff6470"/><stop offset=".48" stop-color="#e9233e"/><stop offset="1" stop-color="#86152b"/></linearGradient>
+ <linearGradient id="glass" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#dff8ff"/><stop offset="1" stop-color="#3d8eae"/></linearGradient>
+ <filter id="glow"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs>
+<rect x="4" y="4" width="120" height="120" rx="28" fill="url(#bg)" stroke="#344767" stroke-width="3"/>
+<path d="M64 12v104" stroke="#27344d" stroke-width="27"/>
+<path d="M64 16v18m0 14v18m0 14v18m0 14v10" stroke="#f4f7ff" stroke-width="4" stroke-linecap="round" stroke-dasharray="9 8" opacity=".8"/>
+<g filter="url(#glow)" transform="rotate(-12 64 64)">
+ <path d="M42 29q22-12 44 0l8 17 5 44q-1 10-11 12H40q-10-2-11-12l5-44z" fill="url(#car)" stroke="#ff9aa2" stroke-width="2.5"/>
+ <path d="M42 42q22-10 44 0l5 19H37z" fill="url(#glass)" stroke="#142238" stroke-width="3"/>
+ <path d="M38 67h52l4 22q-1 7-8 8H42q-7-1-8-8z" fill="#b91e36" opacity=".75"/>
+ <path d="M59 28h10v72H59z" fill="#fff" opacity=".9"/>
+ <path d="M35 47h-7v15h8m59-15h7v15h-8" fill="#111827" stroke="#7f91ad" stroke-width="3"/>
+ <path d="M38 94h12m28 0h12" stroke="#ffdf9c" stroke-width="5" stroke-linecap="round"/>
+</g>
+<path d="M94 18l-9 19h10l-13 24 4-19H76z" fill="#ffd447" stroke="#fff1a5" stroke-width="1.5"/>
+</svg>

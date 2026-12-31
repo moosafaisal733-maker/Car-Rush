@@ -32,6 +32,7 @@
 
   window.addEventListener('keydown', e => {
     if (e.target.tagName === 'INPUT') return;
+    if (e.key === 'F5' && (G.state === 'playing' || G.state === 'countdown')) { e.preventDefault(); G.jump(); return; }
     const modal = document.getElementById('modal-root');
     const k = e.key.toLowerCase(), live = G.state === 'playing' || G.state === 'countdown';
     if (modal.firstChild) { if (k === 'escape') modal.textContent = ''; return; }

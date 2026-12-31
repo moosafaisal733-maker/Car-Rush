@@ -18,7 +18,7 @@
   }
 
   const Game = {
-    state: 'attract', view: { w: 420, h: 760 }, rows: [], rowPool: new Pool(24), coins: new Pool(90), fx: new Pool(320),
+    state: 'attract', view: { w: 420, h: 760 }, rows: [], rowPool: new Pool(24), coins: new Pool(90), pickups: new Pool(14), fx: new Pool(320),
     hooks: {}, speed: 140, lane: 1, carX: 210, tilt: 0, shake: 0, popups: new Pool(20), run: null,
 
     get carY() { return this.view.h - 140; },
@@ -35,7 +35,7 @@
       CR.World.reset(view, this.run ? this.run.stage : s.stage, s.settings.quality);
     },
     clear() {
-      this.rows.length = 0; this.rowPool.clear(); this.coins.clear(); this.fx.clear(); this.popups.clear();
+      this.rows.length = 0; this.rowPool.clear(); this.coins.clear(); this.pickups.clear(); this.fx.clear(); this.popups.clear();
       this.shake = 0; this.tilt = 0; this.lane = 1; this.carX = this.laneX(1);
     },
     attract() {
@@ -53,6 +53,8 @@
         time: 0, score: 0, passed: 0, coins: 0, reward: 0, saved: false,
         shields: lv('shield') ? 1 : 0, recharged: false, grace: 0,
         boost: lv('boost') ? lv('boost') + 1 : 0,
+        jumps: 5, jump: 0, jumpTotal: 0.82, jumpCooldown: 0,
+        powers: { magnet: 0, shield: 0, nitro: 0, double: 0 }, nextPowerAt: 5 + Math.random() * 3, powerPickups: 0,
         ramp: mode.ramp * (1 - ctl * 0.06), top: mode.max * (1 - ctl * 0.02), base: mode.start,
         safe: 1, prevBest: s.best[s.mode], newBest: false, spawned: 0
       };
@@ -72,6 +74,15 @@
       if (n === this.lane) return;
       this.lane = n; CR.Sound.fx('move');
       this.spray(this.carX, this.carY + 38, 5, ['#ffffff88'], 60, 0.3);
+    },
+    jump() {
+      const r = this.run;
+      if (!r || this.state !== 'playing' || r.jumps <= 0 || r.jumpCooldown > 0) return false;
+      r.jumps--; r.jump = r.jumpTotal; r.jumpCooldown = 0.18;
+      this.shake = Math.max(this.shake, 0.12);
+      this.spray(this.carX, this.carY + 38, 18, ['#6fe8ff', '#ffffff', '#a78bfa'], 220, 0.55);
+      CR.Sound.fx('jump'); this.popup('AIR JUMP! ' + r.jumps + ' LEFT', this.carX, this.carY - 82, '#8be9ff');
+      this.emit('hud'); return true;
     },
     pause() {
       if (this.state !== 'playing' && this.state !== 'countdown') return false;
@@ -123,6 +134,29 @@
       }
     },
 
+    spawnPowerup() {
+      const r = this.run;
+      if (!r || r.time < r.nextPowerAt || this.pickups.items.some(p => p.on)) return;
+      const types = ['magnet','shield','nitro','double'];
+      const type = types[(Math.random() * types.length) | 0];
+      const lane = Math.random() < 0.72 ? r.safe : (Math.random() * 3 | 0);
+      const p = this.pickups.get();
+      Object.assign(p, { type, x:this.laneX(lane), y:-36, phase:Math.random()*6, on:true });
+      r.nextPowerAt = r.time + 8 + Math.random() * 5;
+    },
+    activatePower(type) {
+      const r = this.run, level = CR.Store.level;
+      const duration = type === 'magnet' ? 5 + level('magnet') * 2 : type === 'shield' ? 4 + level('shield') * 2 : type === 'nitro' ? 3 + level('boost') * 1.5 : 5 + level('bonus') * 1.5;
+      r.powers[type] = Math.max(r.powers[type] || 0, duration);
+      /* Shield pickup is time-limited; the upgrade increases its duration. */
+      const names = { magnet:'COIN MAGNET', shield:'POWER SHIELD', nitro:'NITRO RUSH', double:'DOUBLE SCORE' };
+      const colors = { magnet:'#ffd23f', shield:'#6fe8ff', nitro:'#ff7a30', double:'#c78bff' };
+      this.popup(names[type] + ' ' + duration.toFixed(0) + 's', this.carX, this.carY - 92, colors[type]);
+      this.spray(this.carX, this.carY - 25, 24, [colors[type], '#ffffff'], 190, .65);
+      CR.Sound.fx(type === 'nitro' ? 'boost' : type === 'shield' ? 'shield' : 'powerup');
+      this.vibrate(35); r.powerPickups++;
+      this.emit('hud');
+    },
     update(dt) {
       this.shake = Math.max(0, this.shake - dt * 2.4);
       this.updateFx(dt);
@@ -155,7 +189,10 @@
         if (r.boost <= 0) { r.boost = 0; r.grace = 1.4; }
       }
       r.grace = Math.max(0, r.grace - dt);
-      this.speed = boosting ? r.base * 1.7 : r.base;
+      r.jump = Math.max(0, r.jump - dt);
+      r.jumpCooldown = Math.max(0, r.jumpCooldown - dt);
+      Object.keys(r.powers).forEach(k => { r.powers[k] = Math.max(0, r.powers[k] - dt); });
+      this.speed = (boosting || r.powers.nitro > 0) ? r.base * 1.48 : r.base;
       W.update(dt, this.speed);
       CR.Sound.engineSet(this.speed);
       if (!boosting) {
@@ -173,7 +210,7 @@
       /* boost ramps down before normal speed, so plan spacing with the normal speed */
       const s0 = this.speed; this.speed = r.base; this.spawnAhead(); this.speed = s0;
 
-      const magnet = CR.Store.level('magnet'), radius = magnet ? 40 + magnet * 22 : 0;
+      const magnet = CR.Store.level('magnet'), radius = r.powers.magnet > 0 ? 105 + magnet * 22 : 0;
       this.coins.each(c => {
         c.y += move;
         const dx = this.carX - c.x, dy = carY - c.y, d = Math.hypot(dx, dy);
@@ -182,6 +219,12 @@
         else if (c.y > this.view.h + 30) c.on = false;
       });
 
+      this.spawnPowerup();
+      this.pickups.each(p => {
+        p.y += move; p.phase += dt * 4;
+        if (Math.abs(this.carX - p.x) < 34 && Math.abs(carY - p.y) < 48) { p.on = false; this.activatePower(p.type); }
+        else if (p.y > this.view.h + 40) p.on = false;
+      });
       this.collide();
       if (this.speed > 420 && CR.Store.data.settings.quality !== 'low' && Math.random() < dt * 14) {
         const p = this.fx.get();
@@ -202,12 +245,12 @@
         for (let i = row.cells.length - 1; i >= 0; i--) {
           const cell = row.cells[i], len = CR.OBSTACLE_LEN[cell.type];
           if (Math.abs(row.y - carY) >= (len + CAR_L) / 2 - 6 || Math.abs(this.laneX(cell.lane) - this.carX) >= (OB_W + CAR_W) / 2 - 2) continue;
-          if (r.boost > 0 || r.grace > 0) {
-            if (r.boost > 0) { row.cells.splice(i, 1); this.spray(this.laneX(cell.lane), row.y, 14, ['#ffd23f', '#fff', '#ff7a00'], 280, 0.6); }
+          if (r.boost > 0 || r.grace > 0 || r.jump > 0 || r.powers.nitro > 0) {
+            if (r.boost > 0 || r.jump > 0 || r.powers.nitro > 0) { row.cells.splice(i, 1); this.spray(this.laneX(cell.lane), row.y, 14, r.jump > 0 ? ['#6fe8ff', '#ffffff', '#a78bfa'] : ['#ffd23f', '#fff', '#ff7a00'], 280, 0.6); }
             continue;
           }
-          if (r.shields > 0) {
-            r.shields--;
+          if (r.shields > 0 || r.powers.shield > 0) {
+            if (r.shields > 0) r.shields--;
             r.grace = CR.Store.level('shield') >= 2 ? 1.8 : 1.0;
             r.shieldAt = r.passed;
             row.cells.splice(i, 1);
@@ -220,7 +263,7 @@
         }
       }
     },
-    multiplier() { return this.run.cfg.mult + Math.min(3, Math.floor(this.run.passed / 15)); },
+    multiplier() { const r=this.run, base=r.cfg.mult + Math.min(3, Math.floor(r.passed / 15)); return r.powers.double > 0 ? base * 2 : base; },
     pass() {
       const r = this.run;
       r.passed++;
@@ -240,7 +283,7 @@
     collect(c) {
       const r = this.run;
       c.on = false;
-      r.coins++; r.score += r.cfg.mult;
+      r.coins++; r.score += r.cfg.mult * (r.powers.double > 0 ? 2 : 1);
       CR.Store.data.stats.collected++;
       CR.Store.addCoins(1);              // banked immediately: survives refresh or closing the tab
       CR.Store.check();
@@ -304,6 +347,7 @@
       if (this.run) {
         for (const row of this.rows) for (const cell of row.cells) W.drawObstacle(c, cell.type, this.laneX(cell.lane), row.y, cell.seed);
         this.coins.each(k => W.drawCoin(c, k.x, k.y, k.phase));
+        this.pickups.each(p => W.drawPowerup(c, p.type, p.x, p.y, p.phase));
         this.drawPlayer(c);
       }
       W.drawAtmosphere(c);
@@ -334,15 +378,20 @@
     },
     drawPlayer(c) {
       const r = this.run, t = CR.World.t, x = this.carX, y = this.carY;
-      c.save(); c.translate(x, y + (this.state === 'playing' ? Math.sin(t * 22) * 0.7 : 0));
+      const jumpProgress = r && r.jump > 0 ? 1 - r.jump / r.jumpTotal : 1;
+      const jumpLift = r && r.jump > 0 ? Math.sin(jumpProgress * Math.PI) * 92 : 0;
+      c.save();
+      if (jumpLift > 0) { c.globalAlpha = 0.22; c.fillStyle = '#000'; c.beginPath(); c.ellipse(x, y + 36, Math.max(12, 27 - jumpLift * 0.12), Math.max(5, 12 - jumpLift * 0.035), 0, 0, TAU); c.fill(); c.globalAlpha = 1; }
+      c.translate(x, y - jumpLift + (this.state === 'playing' ? Math.sin(t * 22) * 0.7 : 0));
+      if (jumpLift > 0) c.scale(1 + jumpLift * 0.0015, 1 + jumpLift * 0.0015);
       let rot = this.tilt;
       if (this.state === 'crashing' || this.state === 'over') rot += Math.min(1, (this.crashT || 0) * 1.6) * 0.9;
       c.rotate(rot);
       if (r.grace > 0 && Math.floor(t * 12) % 2) c.globalAlpha = 0.45;
       CR.Art.drawCar(c, r.car, r.look, t);
       c.globalAlpha = 1;
-      if (r.shields > 0 || r.boost > 0) {
-        c.strokeStyle = r.boost > 0 ? '#ffd23f' : '#6fe8ff'; c.lineWidth = 2.5; c.globalAlpha = 0.6 + Math.sin(t * 8) * 0.25;
+      if (r.shields > 0 || r.boost > 0 || r.jump > 0 || r.powers.shield > 0 || r.powers.nitro > 0) {
+        c.strokeStyle = r.jump > 0 ? '#a78bfa' : r.boost > 0 ? '#ffd23f' : '#6fe8ff'; c.lineWidth = 2.5; c.globalAlpha = 0.6 + Math.sin(t * 8) * 0.25;
         c.beginPath(); c.ellipse(0, 0, 36, 58, 0, 0, TAU); c.stroke(); c.globalAlpha = 1;
       }
       c.restore();
